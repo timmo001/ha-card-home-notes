@@ -34,6 +34,32 @@ export interface HomeAssistant {
   ): Promise<object>;
 }
 
+/**
+ * Whether the card uses anything that's different. Home Assistant hands out a
+ * new `hass` for every change anywhere in the home.
+ */
+export const usesOther = (
+  now: HomeAssistant | undefined,
+  before: HomeAssistant | undefined
+) => {
+  const used = (hass: HomeAssistant | undefined) => [
+    hass?.connection,
+    hass?.config.state,
+    // The integration may have come
+    hass?.config.components.length,
+    hass?.config.time_zone,
+    hass?.locale.language,
+    hass?.locale.time_format,
+    hass?.locale.time_zone,
+    hass?.user?.id,
+    hass?.user?.is_admin,
+  ];
+
+  const old = used(before);
+
+  return used(now).some((value, place) => value !== old[place]);
+};
+
 export interface LovelaceCardConfig {
   type: string;
   grid_options?: LovelaceGridOptions;

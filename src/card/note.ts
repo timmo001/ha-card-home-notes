@@ -12,7 +12,7 @@ import {
   mdiRestore,
   mdiTrashCanOutline,
 } from "@mdi/js";
-import { css, html, LitElement, nothing } from "lit";
+import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
@@ -38,6 +38,12 @@ const MOST_BLOCKS = 20;
 
 export type NoteEvent = CustomEvent<NoteAction | "press" | "more">;
 
+/** The card works these out anew each time, mostly to the same. */
+const saysOther = <Value extends NoteDrawing | readonly NoteAction[]>(
+  now: Value,
+  before: Value | undefined
+) => JSON.stringify(now) !== JSON.stringify(before);
+
 export const drawIcon = (icon: Icon) =>
   "name" in icon
     ? html`<ha-icon aria-hidden="true" .icon=${icon.name}></ha-icon>`
@@ -47,14 +53,16 @@ export const drawIcon = (icon: Icon) =>
 export class HomeNotesNote extends LitElement {
   @property({ attribute: false }) public note!: Note;
 
-  @property({ attribute: false }) public drawing!: NoteDrawing;
+  @property({ attribute: false, hasChanged: saysOther })
+  public drawing!: NoteDrawing;
 
   @property({ attribute: false }) public times!: Times;
 
   @property({ attribute: false }) public now = 0;
 
   /** What the person may do with it. */
-  @property({ attribute: false }) public actions: readonly NoteAction[] = [];
+  @property({ attribute: false, hasChanged: saysOther })
+  public actions: readonly NoteAction[] = [];
 
   /** Its buttons show. */
   @property({ type: Boolean }) public pressed = false;
@@ -88,8 +96,11 @@ export class HomeNotesNote extends LitElement {
     this._control?.focus(options);
   }
 
-  protected override updated() {
-    this._measure();
+  protected override updated(changed: PropertyValues<this>) {
+    // The size is watched already
+    if (changed.has("note") || changed.has("drawing") || changed.has("long")) {
+      this._measure();
+    }
   }
 
   protected override render() {

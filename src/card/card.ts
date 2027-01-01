@@ -25,6 +25,7 @@ import { loadParts } from "../ha/load";
 import {
   fire,
   isSample,
+  usesOther,
   type HomeAssistant,
   type LovelaceGridOptions,
   type ServiceData,
@@ -114,7 +115,8 @@ const lineStyle = ({ thickness, style, color }: Separators) => ({
 
 @customElement("home-notes-card")
 export class HomeNotesCard extends LitElement {
-  @property({ attribute: false }) public hass?: HomeAssistant;
+  @property({ attribute: false, hasChanged: usesOther })
+  public hass?: HomeAssistant;
 
   /** In the card editor, and on a dashboard that's being edited. */
   @property({ type: Boolean }) public preview = false;
@@ -148,6 +150,8 @@ export class HomeNotesCard extends LitElement {
   @queryAll("[data-group]") private _toggles!: NodeListOf<HTMLElement>;
 
   @query(".content") private _content?: HTMLElement;
+
+  private _times?: Times;
 
   private _follow?: Follow;
 
@@ -226,6 +230,7 @@ export class HomeNotesCard extends LitElement {
 
   protected override willUpdate(changed: PropertyValues<this>) {
     if (changed.has("hass")) {
+      this._times = this.hass && new Times(this.hass);
       this._listen();
 
       const before = changed.get("hass");
@@ -354,7 +359,7 @@ export class HomeNotesCard extends LitElement {
       <div class="content" tabindex="-1">
         ${
           this._state === "ready"
-            ? this._renderBoard(settings, new Times(this.hass))
+            ? this._renderBoard(settings, this._times ?? new Times(this.hass))
             : this._renderState(settings, this._state)
         }
       </div>
