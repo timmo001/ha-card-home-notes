@@ -43,7 +43,7 @@ export const safeColor = (color: string | null | undefined) => {
     return undefined;
   }
 
-  if (THEME_COLORS.includes(color) || color === "divider") {
+  if (THEME_COLORS.includes(color)) {
     return `var(--${color}-color)`;
   }
 
