@@ -502,17 +502,10 @@ export class HomeNotesCard extends LitElement {
       .path=${mdiChevronRight}
     ></ha-svg-icon>`;
 
-    if (!group.closed && !closed) {
-      return group.show_title
-        ? html`<button
-            type="button"
-            class="group-title"
-            aria-expanded="true"
-            @click=${toggle}
-          >
-            ${icon ? drawIcon(icon) : nothing} ${title} ${chevron}
-          </button>`
-        : nothing;
+    const small = !group.closed && !closed;
+
+    if (small && !group.show_title) {
+      return nothing;
     }
 
     const shows =
@@ -522,9 +515,10 @@ export class HomeNotesCard extends LitElement {
 
     const box = group.look.box ?? settings.look.box ?? "filled";
 
+    // One button for both, so the focus stays when it's opened or closed
     return html`<button
       type="button"
-      class="fold ${box}"
+      class=${small ? "group-title" : `fold ${box}`}
       style=${styleMap({
         "--note-color":
           safeColor(group.look.color ?? settings.look.color) ??
@@ -534,15 +528,19 @@ export class HomeNotesCard extends LitElement {
       @click=${toggle}
     >
       ${
-        icon || notes.length
+        icon || (notes.length && !small)
           ? drawIcon(icon ?? { path: autoIcon(notes[0]) })
           : nothing
       }
-      <span class="names"
-        ><b>${title}${closed && shows ? ":" : ""}</b> ${
-          closed ? shows : nothing
-        }</span
-      >
+      ${
+        small
+          ? title
+          : html`<span class="names"
+              ><b>${title}${closed && shows ? ":" : ""}</b> ${
+                closed ? shows : nothing
+              }</span
+            >`
+      }
       ${chevron}
     </button>`;
   }
