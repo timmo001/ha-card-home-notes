@@ -47,5 +47,6 @@ A Home Assistant dashboard card, `custom:home-notes-card`, in Lit and TypeScript
 
 - CI runs Lint, Build, Test and Marketplace Validate from the shared workflows in `timmo001/workflows`, pinned to a tag. Renovate's config is read by Upkeep, which opens and lands dependency updates.
 - A release is a published GitHub release. Bump `version` in `package.json` first. The Release workflow builds `home-notes-card.js` and attaches it. That name has to stay the same as `filename` in `hacs.json`. Don't hand-edit `dist/`.
-- `demo.yaml` is a live demo for timmo.dev, read at each release. Its notes are made up, and so are the ones in pictures: never use a real home's.
+- There's no `demo.yaml` yet: timmo.dev shows one from each release, and its demo page doesn't answer `home_notes/subscribe`, so the card would only ever load. The file from before is in the history. Put it back once the page answers.
+- The notes in pictures and demos are made up: never use a real home's.
 - The README's install steps are what Marketplace users follow, so keep them accurate when install changes.
