@@ -155,7 +155,7 @@ groups:
 | Option                          | Does                                                                                                                      | Default      |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | `preset`                        | Starts from `needs_attention`, `messages`, `happening_now`, `done` or `already_known`. Anything set beside it wins        | None         |
-| `title`, `icon`                 | Its title and icon. The icon shows beside the title                                                                       | The preset's |
+| `title`, `icon`                 | Its title and icon. The icon shows beside the title. Without one, `already_known` has the icon of its first note          | The preset's |
 | `show_title`                    | Shows the title above an open group. A closed group always shows it                                                       | `false`      |
 | `filter`                        | Which notes: `status`, `type`, `level` and `category`, each a list. With a list of filters, a note has to fit one of them | All notes    |
 | `closed`                        | Starts closed                                                                                                             | `false`      |

@@ -198,6 +198,7 @@ export const WORDS = {
       presetHint: "Fills in the rest. What you change here stays.",
       title: "Title",
       icon: "Icon",
+      firstIconHint: "If you pick none, it has the icon of its first note.",
       show_title: "Show the title",
       showTitleHint: "A closed group always shows it.",
       status: "Status",

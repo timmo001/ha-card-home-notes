@@ -36,9 +36,18 @@ const filledIn = (group: GroupConfig) => ({
 export const nameOfGroup = (group: GroupConfig, index: number) =>
   filledIn(group).title || words.groupAt(index + 1);
 
+/**
+ * What's already known has the icon of its first note. In the preview, that's
+ * this one.
+ */
+const usualIcon = (group: GroupConfig) =>
+  group.preset === "already_known"
+    ? "mdi:alert-circle-outline"
+    : (presetOf(group).icon ?? undefined);
+
 /** The one the card draws, if it draws any. */
 export const iconOfGroup = (group: GroupConfig) =>
-  safeIcon(filledIn(group).icon);
+  safeIcon(group.icon) ?? usualIcon(group);
 
 const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -189,7 +198,11 @@ export const groupSettings = (edit: GroupEdit, element: HTMLElement) => {
       ${setting(hass, { ...of("title"), selector: { text: {} } })}
       ${setting(hass, {
         ...of("icon"),
-        selector: { icon: { placeholder: usual.icon ?? undefined } },
+        helper:
+          config.preset === "already_known"
+            ? words.fields.firstIconHint
+            : undefined,
+        selector: { icon: { placeholder: usualIcon(config) } },
       })}
       ${setting(hass, {
         ...of("show_title"),

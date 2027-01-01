@@ -321,7 +321,6 @@ export const PRESETS = {
   },
   already_known: {
     title: "Already known",
-    icon: "mdi:alert-circle-outline",
     filter: { status: ["known"] },
     closed: true,
     closed_shows: "names",
