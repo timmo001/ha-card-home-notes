@@ -3,6 +3,7 @@
  *
  * @module
  */
+import type { Board } from "../board/board";
 import type { Note } from "../board/note";
 import { loadParts } from "../ha/load";
 import { fire } from "../ha/types";
@@ -13,6 +14,8 @@ export interface FormParams {
   note?: Note;
   /** The categories in use, to pick from. */
   categories: string[];
+  /** Tells when the note that's edited goes. */
+  board?: Board;
 }
 
 export const openForm = (card: HTMLElement, params: FormParams) =>

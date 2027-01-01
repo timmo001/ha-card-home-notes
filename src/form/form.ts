@@ -5,7 +5,7 @@
  */
 import { mdiPaletteOutline } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import * as v from "valibot";
 import { LEVELS, TYPES } from "../board/note";
 import { Times } from "../card/times";
@@ -207,6 +207,13 @@ export class HomeNotesForm extends LitElement {
 
   @state() private _error?: string;
 
+  /** The note was removed while it was edited, so it can only be sent anew. */
+  @state() private _gone = false;
+
+  @query("ha-form") private _form?: LitElement;
+
+  private _stopListening?: () => void;
+
   private _before!: FormData;
 
   /** Called by Home Assistant, which also gives it `hass`. */
@@ -224,7 +231,19 @@ export class HomeNotesForm extends LitElement {
     this._tried = false;
     this._sending = false;
     this._error = undefined;
+    this._gone = false;
     this._open = true;
+
+    const { note, board } = params;
+    this._stopListening?.();
+
+    this._stopListening =
+      note &&
+      board?.listen(() => {
+        this._gone =
+          board.state === "ready" &&
+          board.notes.every(({ note_id }) => note_id !== note.note_id);
+      });
   }
 
   public closeDialog() {
@@ -248,6 +267,11 @@ export class HomeNotesForm extends LitElement {
       prevent-scrim-close
       @closed=${this._closed}
     >
+      ${
+        this._gone
+          ? html`<ha-alert alert-type="warning">${words.gone}</ha-alert>`
+          : nothing
+      }
       ${
         this._error
           ? html`<ha-alert alert-type="error">${this._error}</ha-alert>`
@@ -279,7 +303,7 @@ export class HomeNotesForm extends LitElement {
           .loading=${this._sending}
           @click=${this._send}
         >
-          ${note ? words.save : words.send}
+          ${this._gone ? words.sendAgain : note ? words.save : words.send}
         </ha-button>
       </ha-dialog-footer>
     </ha-adaptive-dialog>`;
@@ -319,6 +343,8 @@ export class HomeNotesForm extends LitElement {
   private _closed = () => {
     this._open = false;
     this._params = undefined;
+    this._stopListening?.();
+    this._stopListening = undefined;
     fire(this, "dialog-closed", { dialog: this.localName });
   };
 
@@ -329,13 +355,10 @@ export class HomeNotesForm extends LitElement {
   private async _focusField(names: readonly string[]) {
     await this.updateComplete;
 
-    const form = this.renderRoot.querySelector<LitElement>("ha-form");
-    await form?.updateComplete;
+    await this._form?.updateComplete;
 
     const field = [
-      ...(form?.shadowRoot?.querySelectorAll<HTMLElement & { name: string }>(
-        "ha-selector"
-      ) ?? []),
+      ...(this._form?.shadowRoot?.querySelectorAll("ha-selector") ?? []),
     ].find(({ name }) => names.includes(name));
 
     // What's wrong is said above the field
@@ -348,7 +371,7 @@ export class HomeNotesForm extends LitElement {
       return;
     }
 
-    const { note } = this._params;
+    const note = this._gone ? undefined : this._params.note;
     const times = new Times(this.hass);
     this._tried = true;
 
@@ -386,7 +409,10 @@ export class HomeNotesForm extends LitElement {
       );
       this.closeDialog();
     } catch (error) {
-      this._error = v.is(FAILURE, error) ? error.message : words.failed;
+      // It went just before, which the form says by itself
+      if (!note || !this._gone) {
+        this._error = v.is(FAILURE, error) ? error.message : words.failed;
+      }
     } finally {
       this._sending = false;
     }
@@ -403,5 +429,7 @@ export class HomeNotesForm extends LitElement {
 declare global {
   interface HTMLElementTagNameMap {
     "home-notes-form": HomeNotesForm;
+    /** A field of Home Assistant's form. */
+    "ha-selector": HTMLElement & { name: string };
   }
 }

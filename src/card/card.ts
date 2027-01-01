@@ -783,7 +783,11 @@ export class HomeNotesCard extends LitElement {
       (this._board?.notes ?? []).flatMap(({ category }) => category ?? [])
     );
 
-    openForm(this, { note, categories: [...categories].sort() });
+    openForm(this, {
+      note,
+      categories: [...categories].sort(),
+      board: this._board,
+    });
   }
 
   static override styles = [buttonStyle, cardStyle];

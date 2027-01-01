@@ -74,6 +74,8 @@ export const WORDS = {
     edit: "Edit note",
     send: "Send",
     save: "Save",
+    gone: "This note was removed.",
+    sendAgain: "Send as a new note",
     cancel: "Cancel",
     failed: "The note couldn't be saved.",
     look: "Look",
