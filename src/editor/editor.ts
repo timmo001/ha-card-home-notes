@@ -5,24 +5,17 @@
  * @module
  */
 import {
-  mdiAlertOutline,
   mdiArrowLeft,
-  mdiCheckCircleOutline,
   mdiDeleteOutline,
   mdiDragHorizontalVariant,
-  mdiEyeOffOutline,
-  mdiMessageTextOutline,
-  mdiNoteMultipleOutline,
   mdiPencilOutline,
   mdiPlus,
-  mdiProgressClock,
 } from "@mdi/js";
 import { html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { boardOf, type Board } from "../board/board";
 import { fire, type HomeAssistant } from "../ha/types";
 import { groupOf } from "../settings/groups";
-import { safeIcon } from "../settings/safe";
 import {
   CHOICES,
   DEFAULT_CARD,
@@ -31,24 +24,20 @@ import {
   readSettings,
   type GroupConfig,
   type HomeNotesCardConfig,
-  type PresetName,
 } from "../settings/settings";
 import { WORDS } from "../words";
 import { groupsOf, moved, unless, withGroups, withSetting } from "./config";
-import { describeGroup, groupSettings, nameOfGroup } from "./group";
+import {
+  describeGroup,
+  groupSettings,
+  iconOfGroup,
+  nameOfGroup,
+} from "./group";
 import { cardSections, dropdown } from "./sections";
 import { setting } from "./setting";
 import { editorStyles } from "./styles";
 
 const { editor: words } = WORDS;
-
-const PRESET_ICONS: Record<PresetName, string> = {
-  needs_attention: mdiAlertOutline,
-  messages: mdiMessageTextOutline,
-  happening_now: mdiProgressClock,
-  done: mdiCheckCircleOutline,
-  already_known: mdiEyeOffOutline,
-};
 
 @customElement("home-notes-card-editor")
 export class HomeNotesCardEditor extends LitElement {
@@ -240,7 +229,7 @@ export class HomeNotesCardEditor extends LitElement {
 
   private _renderRow(group: GroupConfig, index: number) {
     const name = nameOfGroup(group, index);
-    const icon = safeIcon(group.icon);
+    const icon = iconOfGroup(group);
 
     return html`<div class="group" role="listitem">
       <div
@@ -257,9 +246,7 @@ export class HomeNotesCardEditor extends LitElement {
         ${
           icon
             ? html`<ha-icon .icon=${icon}></ha-icon>`
-            : html`<ha-svg-icon
-                .path=${group.preset ? PRESET_ICONS[group.preset] : mdiNoteMultipleOutline}
-              ></ha-svg-icon>`
+            : html`<span class="no-icon"></span>`
         }
         <div class="names">
           <div>${name}</div>

@@ -19,6 +19,7 @@ import {
   type PresetName,
 } from "../settings/settings";
 import { WORDS } from "../words";
+import { safeIcon } from "../settings/safe";
 import { filtersOf, presetOf, unless, withFilter, withSetting } from "./config";
 import { choicesOf, dropdown, groupSections, inOrder } from "./sections";
 import { setting } from "./setting";
@@ -34,6 +35,10 @@ const filledIn = (group: GroupConfig) => ({
 
 export const nameOfGroup = (group: GroupConfig, index: number) =>
   filledIn(group).title || words.groupAt(index + 1);
+
+/** The one the card draws, if it draws any. */
+export const iconOfGroup = (group: GroupConfig) =>
+  safeIcon(filledIn(group).icon);
 
 const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -179,7 +184,10 @@ export const groupSettings = (edit: GroupEdit, element: HTMLElement) => {
           ),
       })}
       ${setting(hass, { ...of("title"), selector: { text: {} } })}
-      ${setting(hass, { ...of("icon"), selector: { icon: {} } })}
+      ${setting(hass, {
+        ...of("icon"),
+        selector: { icon: { placeholder: usual.icon ?? undefined } },
+      })}
       ${setting(hass, {
         ...of("show_title"),
         helper: words.fields.showTitleHint,

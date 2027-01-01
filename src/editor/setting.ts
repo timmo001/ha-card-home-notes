@@ -17,7 +17,12 @@ interface Choice {
 type Selector =
   | { boolean: object }
   | { text: object }
-  | { icon: object }
+  | {
+      icon: {
+        /** Shown while none is picked, instead of what's usual. */
+        placeholder?: string;
+      };
+    }
   | {
       number: {
         min: number;
@@ -103,7 +108,10 @@ export class HomeNotesSetting extends LitElement {
   protected override render() {
     const { label, helper, selector, usual, clear } = this.setting;
     const { value, problem } = this._entered ?? { value: this._saved };
-    const showsUsual = SHOW_USUAL.some((name) => name in selector);
+
+    const showsUsual =
+      SHOW_USUAL.some((name) => name in selector) ||
+      ("icon" in selector && selector.icon.placeholder !== undefined);
 
     return html`<ha-form
         role=${needsName(selector) ? "group" : nothing}

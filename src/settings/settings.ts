@@ -296,15 +296,18 @@ export const DEFAULT_GROUP = {
 export const PRESETS = {
   needs_attention: {
     title: "Needs attention",
+    icon: "mdi:alert-outline",
     filter: { status: ["open"], type: ["alert"], level: ["error", "warning"] },
   },
   messages: {
     title: "Messages",
+    icon: "mdi:message-text-outline",
     filter: { status: ["open"], type: ["message"] },
     order: "newest",
   },
   happening_now: {
     title: "Happening now",
+    icon: "mdi:progress-clock",
     filter: [
       { status: ["open"], type: ["progress"] },
       { status: ["open"], type: ["alert"], level: ["info", "success"] },
@@ -312,11 +315,13 @@ export const PRESETS = {
   },
   done: {
     title: "Done",
+    icon: "mdi:check-circle-outline",
     filter: { status: ["done"] },
     order: "newest",
   },
   already_known: {
     title: "Already known",
+    icon: "mdi:alert-circle-outline",
     filter: { status: ["known"] },
     closed: true,
     closed_shows: "names",

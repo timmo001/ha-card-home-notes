@@ -152,19 +152,19 @@ groups:
   - preset: already_known
 ```
 
-| Option                          | Does                                                                                                                      | Default    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `preset`                        | Starts from `needs_attention`, `messages`, `happening_now`, `done` or `already_known`. Anything set beside it wins        | None       |
-| `title`, `icon`                 | Its title and icon                                                                                                        | None       |
-| `show_title`                    | Shows the title above an open group. A closed group always shows it                                                       | `false`    |
-| `filter`                        | Which notes: `status`, `type`, `level` and `category`, each a list. With a list of filters, a note has to fit one of them | All notes  |
-| `closed`                        | Starts closed                                                                                                             | `false`    |
-| `closed_shows`                  | What a closed group shows: the `names` of its notes, or their `count`                                                     | `names`    |
-| `limit`                         | How many notes show at first, 1 to 50                                                                                     | `5`        |
-| `order`                         | The most `serious`, the `newest` or the `oldest` first                                                                    | `serious`  |
-| `empty_text`                    | Shown when this group is empty and another isn't                                                                          | Hidden     |
-| `look`, `spacing`, `separators` | The same options as the card's, for this group                                                                            | The card's |
-| `look_wins`                     | Puts the group's look before the look of its notes                                                                        | `false`    |
+| Option                          | Does                                                                                                                      | Default      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `preset`                        | Starts from `needs_attention`, `messages`, `happening_now`, `done` or `already_known`. Anything set beside it wins        | None         |
+| `title`, `icon`                 | Its title and icon. The icon shows beside the title                                                                       | The preset's |
+| `show_title`                    | Shows the title above an open group. A closed group always shows it                                                       | `false`      |
+| `filter`                        | Which notes: `status`, `type`, `level` and `category`, each a list. With a list of filters, a note has to fit one of them | All notes    |
+| `closed`                        | Starts closed                                                                                                             | `false`      |
+| `closed_shows`                  | What a closed group shows: the `names` of its notes, or their `count`                                                     | `names`      |
+| `limit`                         | How many notes show at first, 1 to 50                                                                                     | `5`          |
+| `order`                         | The most `serious`, the `newest` or the `oldest` first                                                                    | `serious`    |
+| `empty_text`                    | Shown when this group is empty and another isn't                                                                          | Hidden       |
+| `look`, `spacing`, `separators` | The same options as the card's, for this group                                                                            | The card's   |
+| `look_wins`                     | Puts the group's look before the look of its notes                                                                        | `false`      |
 
 ## Known limitations
 
