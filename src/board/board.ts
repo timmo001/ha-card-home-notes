@@ -22,6 +22,17 @@ export type BoardState =
 const isSerious = ({ status, level }: Note) =>
   status === "open" && (level === "error" || level === "warning");
 
+const stateOf = ({
+  ready,
+  configured,
+}: Extract<BoardEvent, { event: "board" }>): BoardState => {
+  if (ready) {
+    return "ready";
+  }
+
+  return configured === false ? "not_set_up" : "stopped";
+};
+
 /** Home Assistant answers this for a command nobody registered. */
 const UNKNOWN_COMMAND = v.object({ code: v.literal("unknown_command") });
 
@@ -184,7 +195,7 @@ export class Board {
   private _hear(event: BoardEvent) {
     switch (event.event) {
       case "board":
-        this.state = event.ready ? "ready" : "stopped";
+        this.state = stateOf(event);
         this.restricted = event.restricted;
         this._notes.clear();
         this._keep(event.notes);

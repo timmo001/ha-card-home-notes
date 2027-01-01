@@ -42,7 +42,14 @@ export interface Note {
 }
 
 export type BoardEvent =
-  | { event: "board"; ready: boolean; restricted: boolean; notes: Note[] }
+  | {
+      event: "board";
+      ready: boolean;
+      /** Whether it's set up. An older integration doesn't say. */
+      configured?: boolean;
+      restricted: boolean;
+      notes: Note[];
+    }
   | { event: "changed"; notes: Note[] }
   | { event: "removed"; note_ids: string[] };
 

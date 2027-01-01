@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { Board } from "./board";
+import { Board, type BoardState } from "./board";
 import type { BoardEvent, Note } from "./note";
 import { aNote } from "./note.fixture";
 
@@ -60,6 +60,23 @@ it("keeps the notes as they're added, changed and removed", () => {
     ["b", "New"],
     ["c", "Title"],
   ]);
+});
+
+it.each<[boolean | undefined, BoardState]>([
+  [false, "not_set_up"],
+  [true, "stopped"],
+  [undefined, "stopped"],
+])("with configured %s it's %s", (configured, state) => {
+  const board = aBoard();
+  subscribed[0]({
+    event: "board",
+    ready: false,
+    configured,
+    restricted: false,
+    notes: [],
+  });
+
+  expect(board.state).toBe(state);
 });
 
 it("subscribes again after a lost connection, and ignores the old one", async () => {
