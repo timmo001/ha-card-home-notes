@@ -168,6 +168,7 @@ export const WORDS = {
     anyNote: "any note",
     noNote: "no note",
     statuses: { open: "open", known: "known", done: "done" },
+    onlyStatus: (statuses: string) => `${statuses} notes`,
     or: ", or ",
     types: { alert: "alerts", progress: "progress", message: "messages" },
     levels: {

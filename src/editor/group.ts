@@ -45,19 +45,22 @@ const capitalized = (text: string) =>
 
 const describe = ({ status, type, level, category }: Filter) => {
   const said = [
-    status?.length && words.list(status.map((name) => words.statuses[name])),
-    type?.length && words.list(type.map((name) => words.types[name])),
-    level?.length && words.list(level.map((name) => words.levels[name])),
-    category?.length && words.list(category),
-  ].filter(Boolean);
+    status?.map((name) => words.statuses[name]),
+    type?.map((name) => words.types[name]),
+    level?.map((name) => words.levels[name]),
+    category,
+  ].flatMap((names) => (names?.length ? [words.list(names)] : []));
 
-  return said.join(" · ") || words.anyNote;
+  // A group called Done would only say "Done" again
+  return status?.length && said.length === 1
+    ? words.onlyStatus(said[0])
+    : said.join(" · ") || words.anyNote;
 };
 
 const filtersSaid = (group: GroupConfig) =>
   filtersOf(group).filters.map(describe);
 
-/** "Known · starts closed · shows names" */
+/** "Known notes · starts closed · shows names" */
 export const describeGroup = (group: GroupConfig) => {
   const { closed, closed_shows } = filledIn(group);
 
