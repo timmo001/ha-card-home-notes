@@ -57,12 +57,34 @@ export const inOrder = <Choice extends string>(
   ticked: readonly Choice[] | undefined
 ) => ticked && choices.filter((choice) => ticked.includes(choice));
 
-const colors = (usual: string, own: { value: string; label: string }) => ({
-  ui_color: {
-    default_color: usual,
-    extra_options: [{ ...own, icon: "mdi:palette-outline" }],
-  },
-});
+/**
+ * A color picker. Its search also offers what was typed as a color of its own,
+ * so a name like "Light blue" is read as the color with that name.
+ */
+const colorSetting = (
+  hass: HomeAssistant,
+  label: string,
+  auto: { value: string; label: string },
+  { usual, change, ...rest }: Omit<Setting<string>, "label" | "selector">
+) =>
+  setting<string>(hass, {
+    ...rest,
+    label,
+    usual,
+    selector: {
+      ui_color: {
+        default_color: usual ?? auto.value,
+        extra_options: [{ ...auto, icon: "mdi:palette-outline" }],
+      },
+    },
+    change: (picked) => {
+      const name = picked?.trim().toLowerCase().replaceAll(" ", "-");
+
+      return change(
+        picked?.toLowerCase() === auto.label.toLowerCase() ? auto.value : name
+      );
+    },
+  });
 
 const slider = (name: keyof typeof RANGES) => ({
   number: {
@@ -173,14 +195,15 @@ const lookSettings = (hass: HomeAssistant, part: Part<LookConfig>) => {
 
   return html`<div class="pairs">
       ${iconSettings(hass, part)}
-      ${setting(hass, {
-        ...color,
-        label: words.looks.color,
-        selector: colors(color.usual ?? "auto", {
+      ${colorSetting(
+        hass,
+        words.looks.color,
+        {
           value: "auto",
           label: words.choices.icon.auto,
-        }),
-      })}
+        },
+        { ...color, usual: color.usual ?? undefined }
+      )}
       ${pick("box")}
       ${setting<string>(hass, {
         label: words.looks.text_lines,
@@ -195,8 +218,10 @@ const lookSettings = (hass: HomeAssistant, part: Part<LookConfig>) => {
       })}
       ${pick("time")} ${pick("sender")} ${pick("link")} ${pick("progress")}
     </div>
-    ${toggle("title")} ${toggle("percentage")} ${toggle("finish_time")}
-    ${toggle("time_left")}
+    <div>
+      ${toggle("title")} ${toggle("percentage")} ${toggle("finish_time")}
+      ${toggle("time_left")}
+    </div>
     ${setting(hass, {
       ...buttons,
       label: words.looks.buttons,
@@ -271,20 +296,21 @@ const separatorSettings = (
       selector: dropdown<string>(CHOICES[key], words.choices[key]),
     });
 
-  return html`${toggle("between_notes")} ${toggle("between_groups")}
+  return html`<div>${toggle("between_notes")} ${toggle("between_groups")}</div>
     ${setting(hass, {
       ...of(part, "thickness"),
       label: words.separators.thickness,
       selector: slider("thickness"),
     })}
-    ${setting(hass, {
-      ...color,
-      label: words.separators.color,
-      selector: colors(color.usual ?? "divider", {
+    ${colorSetting(
+      hass,
+      words.separators.color,
+      {
         value: "divider",
         label: words.divider,
-      }),
-    })}
+      },
+      { ...color, usual: color.usual ?? undefined }
+    )}
     <div class="pairs">${pick("length")} ${pick("style")}</div>`;
 };
 

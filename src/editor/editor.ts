@@ -118,7 +118,8 @@ export class HomeNotesCardEditor extends LitElement {
     try {
       readSettings(config);
     } catch (error) {
-      return error instanceof Error ? error.message : String(error);
+      // It shows at the setting, so it needn't say where that is
+      return String(error).replace(/^.* must be /, "This must be ");
     }
 
     this._config = config;
@@ -320,12 +321,14 @@ export class HomeNotesCardEditor extends LitElement {
       )}
       <div class="buttons">
         <ha-button
+          class="up"
           appearance="plain"
           .disabled=${index === 0}
           @click=${() => this._move(index, index - 1)}
           >${words.moveUp}</ha-button
         >
         <ha-button
+          class="down"
           appearance="plain"
           .disabled=${index === groups.length - 1}
           @click=${() => this._move(index, index + 1)}
@@ -399,6 +402,11 @@ export class HomeNotesCardEditor extends LitElement {
       this._focus(`.group:nth-child(${to + 1}) .handle`);
     } else {
       this._open = to;
+
+      // At either end, the button that was pressed is turned off
+      if (to === 0 || to === groups.length - 1) {
+        this._focus(to === 0 ? ".down" : ".up");
+      }
     }
   }
 

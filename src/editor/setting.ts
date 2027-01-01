@@ -4,7 +4,7 @@
  * @module
  */
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha/types";
 import { same } from "./config";
 
@@ -65,7 +65,7 @@ const needsName = (selector: Selector) =>
   ("select" in selector && selector.select.multiple === true);
 
 /** These show what's usual by themselves, as not set. */
-const SHOW_USUAL = ["text", "icon", "number", "ui_color"];
+const SHOW_USUAL = ["text", "number", "ui_color"];
 
 @customElement("home-notes-setting")
 export class HomeNotesSetting extends LitElement {
@@ -84,8 +84,6 @@ export class HomeNotesSetting extends LitElement {
 
   /** What the config said after that. */
   private _after?: { value: SettingValue | undefined };
-
-  @query("ha-form") private _form?: HTMLElement;
 
   private get _saved() {
     return this.setting.value ?? undefined;
@@ -134,7 +132,9 @@ export class HomeNotesSetting extends LitElement {
               appearance="plain"
               @click=${() => {
                 this._enter(undefined);
-                this._form?.focus();
+                // The button goes, so the next Tab starts from here
+                this.tabIndex = -1;
+                this.focus();
               }}
               ><span class="unseen">${label}: </span>${clear}</ha-button
             >`
@@ -166,6 +166,7 @@ export class HomeNotesSetting extends LitElement {
       display: block;
       position: relative;
       min-width: 0;
+      outline: none;
     }
     ha-button {
       margin-inline-start: calc(-1 * var(--ha-space-2, 8px));
