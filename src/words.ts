@@ -31,6 +31,9 @@ const LIST = new Intl.ListFormat("en");
 /** Keeps the parts in order where the rest is written from right to left. */
 const leftToRight = (text: string) => `\u2066${text}\u2069`;
 
+/** A name keeps its own direction, and doesn't turn the words around it. */
+const isolated = (name: string) => `\u2068${name}\u2069`;
+
 export const WORDS = {
   actions: ACTIONS,
   notes: "Notes",
@@ -53,7 +56,8 @@ export const WORDS = {
     `${level === "error" ? "Error" : "Warning"}: ${name}`,
   remove: {
     title: "Remove this note?",
-    text: (name: string) => `“${name}” goes for everyone, not only for you.`,
+    text: (name: string) =>
+      leftToRight(`“${isolated(name)}” goes for everyone, not only for you.`),
     confirm: "Remove",
     cancel: "Cancel",
   },

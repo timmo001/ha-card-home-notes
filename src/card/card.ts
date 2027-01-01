@@ -542,7 +542,10 @@ export class HomeNotesCard extends LitElement {
     const shows =
       group.closed_shows === "count"
         ? String(notes.length)
-        : notes.map(nameOf).join(", ");
+        : notes.map(
+            (note, place) =>
+              html`${place ? ", " : ""}<bdi>${nameOf(note)}</bdi>`
+          );
 
     const box = group.look.box ?? settings.look.box ?? "filled";
 
@@ -566,9 +569,9 @@ export class HomeNotesCard extends LitElement {
       }
       ${
         small
-          ? title
+          ? html`<bdi>${title}</bdi>`
           : html`<span class="names"
-              ><b>${title}${closed && shows ? ":" : ""}</b> ${
+              ><b>${title}${closed && notes.length ? ":" : ""}</b> ${
                 closed ? shows : nothing
               }</span
             >`

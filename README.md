@@ -168,6 +168,7 @@ groups:
 
 ## Known limitations
 
+- The card, its form and its editor are in English only. Notes can be in any language.
 - There's one board for the home, so a note can't be hidden for one person. Use `filter` to show other notes on another card.
 - Notes are plain text: no bold, no pictures and no buttons that run an action.
 - Progress doesn't finish by itself. Once its time has passed, the card says when it was due until the sender marks it as done.

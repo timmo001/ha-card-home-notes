@@ -123,7 +123,7 @@ export class HomeNotesNote extends LitElement {
       <div class="body">
         ${
           drawing.title && note.title
-            ? html`<div class="title">${note.title}</div>`
+            ? html`<div class="title" dir="auto">${note.title}</div>`
             : nothing
         }
         ${this._renderText()} ${this._renderProgress()} ${this._renderEnd()}
@@ -190,6 +190,7 @@ export class HomeNotesNote extends LitElement {
         ? nothing
         : html`<div
             class=${classMap({ text: true, limited })}
+            dir="auto"
             style=${styleMap({ "--lines": limited ? String(lines) : null })}
             .textContent=${message}
           ></div>`
@@ -271,7 +272,7 @@ export class HomeNotesNote extends LitElement {
   private _renderEnd() {
     const line = this._end();
 
-    return line ? html`<div>${line}</div>` : nothing;
+    return line ? html`<div dir="auto">${line}</div>` : nothing;
   }
 
   private _end() {
@@ -324,7 +325,9 @@ export class HomeNotesNote extends LitElement {
     ].filter(Boolean);
 
     return parts.length
-      ? html`<div class="meta">${parts.join(" · ")}</div>`
+      ? html`<div class="meta">
+          ${parts.map((part, place) => html`${place ? " · " : ""}<bdi>${part}</bdi>`)}
+        </div>`
       : nothing;
   }
 
@@ -399,6 +402,11 @@ export class HomeNotesNote extends LitElement {
         min-width: 0;
         margin-inline-end: var(--ha-space-2, 8px);
         overflow-wrap: anywhere;
+      }
+      /* In its own direction, and still beside the icon */
+      [dir="auto"] {
+        text-align: -webkit-match-parent;
+        text-align: match-parent;
       }
       .title {
         margin-top: 2px;
