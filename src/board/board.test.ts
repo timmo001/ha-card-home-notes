@@ -33,9 +33,18 @@ const sends = (notes: Note[]): BoardEvent => ({
   notes,
 });
 
+const stops = (configured: boolean | undefined): BoardEvent => ({
+  event: "board",
+  ready: false,
+  configured,
+  restricted: false,
+  notes: [],
+});
+
 const settled = () => new Promise((resolve) => setTimeout(resolve));
 
 beforeEach(() => {
+  vi.useRealTimers();
   subscribed.length = 0;
   events.clear();
   unsubscribe.mockClear();
@@ -67,16 +76,28 @@ it.each<[boolean | undefined, BoardState]>([
   [true, "stopped"],
   [undefined, "stopped"],
 ])("with configured %s it's %s", (configured, state) => {
+  vi.useFakeTimers();
   const board = aBoard();
-  subscribed[0]({
-    event: "board",
-    ready: false,
-    configured,
-    restricted: false,
-    notes: [],
-  });
+  subscribed[0](stops(configured));
+  vi.runAllTimers();
 
   expect(board.state).toBe(state);
+});
+
+it("says nothing of a stop that's over at once", () => {
+  vi.useFakeTimers();
+  const states: BoardState[] = [];
+  const board = new Board(connection);
+  board.listen(() => states.push(board.state));
+
+  subscribed[0](sends([aNote()]));
+  subscribed[0](stops(true));
+  subscribed[0](stops(false));
+  subscribed[0](stops(true));
+  subscribed[0](sends([]));
+  vi.runAllTimers();
+
+  expect(states).toEqual(["ready", "not_set_up", "ready"]);
 });
 
 it("subscribes again after a lost connection, and ignores the old one", async () => {

@@ -22,16 +22,18 @@ export type BoardState =
 const isSerious = ({ status, level }: Note) =>
   status === "open" && (level === "error" || level === "warning");
 
-const stateOf = ({
-  ready,
-  configured,
-}: Extract<BoardEvent, { event: "board" }>): BoardState => {
+type WholeBoard = Extract<BoardEvent, { event: "board" }>;
+
+const stateOf = ({ ready, configured }: WholeBoard): BoardState => {
   if (ready) {
     return "ready";
   }
 
   return configured === false ? "not_set_up" : "stopped";
 };
+
+/** It also stops for a moment when it's reloaded, added or removed. */
+const STOPPED = 1_000;
 
 /** Home Assistant answers this for a command nobody registered. */
 const UNKNOWN_COMMAND = v.object({ code: v.literal("unknown_command") });
@@ -76,6 +78,8 @@ export class Board {
   private _run = 0;
 
   private _unsubscribe?: () => Promise<void>;
+
+  private _stopping?: ReturnType<typeof setTimeout>;
 
   public constructor(private _connection: BoardConnection) {}
 
@@ -136,6 +140,7 @@ export class Board {
   };
 
   private _disconnected = () => {
+    clearTimeout(this._stopping);
     this.lost = true;
     this._tell();
   };
@@ -186,6 +191,7 @@ export class Board {
   }
 
   private _stop() {
+    clearTimeout(this._stopping);
     this._run += 1;
     // The connection may be gone, and the subscription with it
     this._unsubscribe?.().catch(() => undefined);
@@ -195,17 +201,18 @@ export class Board {
   private _hear(event: BoardEvent) {
     switch (event.event) {
       case "board":
-        this.state = stateOf(event);
-        this.restricted = event.restricted;
-        this._notes.clear();
-        this._keep(event.notes);
+        clearTimeout(this._stopping);
 
-        // What was there already isn't news
-        if (!this._heard && event.ready) {
-          this._heard = true;
-          event.notes.forEach((note) => this.claim(note));
+        if (stateOf(event) === "stopped") {
+          this._stopping = setTimeout(() => {
+            this._show(event);
+            this._tell();
+          }, STOPPED);
+
+          return;
         }
 
+        this._show(event);
         break;
       case "changed":
         this._keep(event.notes);
@@ -222,6 +229,19 @@ export class Board {
     }
 
     this._tell();
+  }
+
+  private _show(event: WholeBoard) {
+    this.state = stateOf(event);
+    this.restricted = event.restricted;
+    this._notes.clear();
+    this._keep(event.notes);
+
+    // What was there already isn't news
+    if (!this._heard && event.ready) {
+      this._heard = true;
+      event.notes.forEach((note) => this.claim(note));
+    }
   }
 
   private _keep(notes: readonly Note[]) {
