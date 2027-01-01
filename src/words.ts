@@ -28,6 +28,9 @@ const spanOf = ({ days, hours, minutes }: Span) =>
 /** "errors, warnings, and information" */
 const LIST = new Intl.ListFormat("en");
 
+/** Keeps the parts in order where the rest is written from right to left. */
+const leftToRight = (text: string) => `\u2066${text}\u2069`;
+
 export const WORDS = {
   actions: ACTIONS,
   notes: "Notes",
@@ -102,6 +105,7 @@ export const WORDS = {
     helpers: {
       category: "Dashboards can show notes of one category in their own group.",
       link: "A path in Home Assistant, like /lovelace/home, or a web address.",
+      progress: (done: number, max: number) => leftToRight(`${done} of ${max}`),
     },
     errors: {
       empty: "Write a title or a text.",

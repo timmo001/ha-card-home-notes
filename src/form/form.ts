@@ -38,7 +38,7 @@ type Selector =
       };
     }
   | { text: { multiline?: boolean } }
-  | { number: { min: number; max: number; mode: "slider" } }
+  | { number: { min: number; max: number; step?: "any"; mode: "slider" } }
   | { datetime: object }
   | { icon: object }
   | { ui_color: object };
@@ -69,10 +69,17 @@ const pick = (name: string, options: Choice[]): Field => ({
   selector: { select: { mode: "dropdown", options } },
 });
 
-const PROGRESS_FIELDS: Field[] = [
+const progressFields = (max: number): Field[] => [
   {
     name: "progress",
-    selector: { number: { min: 0, max: 100, mode: "slider" } },
+    selector: {
+      number: {
+        min: 0,
+        max,
+        step: Number.isInteger(max) ? undefined : "any",
+        mode: "slider",
+      },
+    },
   },
   { name: "ends", selector: { datetime: {} } },
 ];
@@ -104,7 +111,7 @@ const schemaOf = (
   ),
   { name: "title", selector: { text: {} } },
   { name: "message", selector: { text: { multiline: true } } },
-  ...(data.type === "progress" ? PROGRESS_FIELDS : []),
+  ...(data.type === "progress" ? progressFields(data.progress_max || 100) : []),
   {
     name: "until",
     selector: {
@@ -260,6 +267,13 @@ export class HomeNotesForm extends LitElement {
         return words.helpers.category;
       case "link":
         return words.helpers.link;
+      case "progress":
+        return this._data.progress_max
+          ? words.helpers.progress(
+              this._data.progress ?? 0,
+              this._data.progress_max
+            )
+          : undefined;
       default:
         return undefined;
     }

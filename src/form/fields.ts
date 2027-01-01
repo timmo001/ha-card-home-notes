@@ -21,6 +21,8 @@ export interface FormData {
   /** As the datetime selector writes it. */
   expires?: string;
   progress?: number;
+  /** What `progress` counts up to. Kept as the sender set it. */
+  progress_max?: number;
   ends?: string;
   category?: string;
   link?: string;
@@ -46,6 +48,7 @@ export const formDataOf = (note: Note, times: Times): FormData => ({
     ? times.clock(Date.parse(note.expires_at))
     : undefined,
   progress: note.progress ?? undefined,
+  progress_max: note.progress_max ?? undefined,
   ends: note.ends_at ? times.clock(Date.parse(note.ends_at)) : undefined,
   category: note.category ?? undefined,
   link: note.link ?? undefined,
@@ -158,6 +161,7 @@ const fieldsOf = (data: FormData, times: Times): ServiceData => {
 
   if (data.type === "progress") {
     fields.progress = data.progress ?? null;
+    fields.progress_max = data.progress_max ?? null;
     fields.ends_at = timeOf(data.ends, times);
   }
 

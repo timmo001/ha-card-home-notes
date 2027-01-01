@@ -57,6 +57,21 @@ it("sends only what was edited, and null for what was cleared", () => {
   ).toEqual({ title: "New", message: null, expires_at: null });
 });
 
+it("keeps the maximum of a progress note", () => {
+  const before = formDataOf(
+    aNote({ type: "progress", progress: 3, progress_max: 5 }),
+    times
+  );
+
+  const data = { ...before, progress: 4 };
+
+  expect(changedNoteData(before, data, times)).toEqual({ progress: 4 });
+  expect(newNoteData(data, times)).toMatchObject({
+    progress: 4,
+    progress_max: 5,
+  });
+});
+
 it("reads a time on the day the clocks change", () => {
   const moment = Date.parse("2027-03-14T07:30:00Z");
 
