@@ -29,6 +29,17 @@ it("ends a new note tonight, by the home's clock", () => {
   });
 });
 
+it.each([
+  ["18:59", "tonight", "2027-01-01 21:00:00"],
+  ["19:00", "tonight", "2027-01-01 23:59:59"],
+  ["21:59", "tonight", "2027-01-01 23:59:59"],
+  ["22:00", "tomorrow", "2027-01-02 21:00:00"],
+])("at %s a new note is for %s", (clock, until, expires) => {
+  const now = times.moment(`2027-01-01 ${clock}:00`);
+
+  expect(newFormData(times, now)).toMatchObject({ until, expires });
+});
+
 it("says never for a note that stays until it's removed", () => {
   const data = { ...newFormData(times, NOW), title: "Hi" };
 

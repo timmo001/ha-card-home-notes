@@ -38,6 +38,14 @@ const HOUR = 3_600_000;
 /** Tonight and tomorrow end at nine in the evening. */
 const EVENING = 21;
 
+/** From seven, nine is too soon, and tonight lasts until the day ends. */
+const LATE = 19;
+
+/** From ten, a new note is for tomorrow. */
+const NIGHT = 22;
+
+const SECOND = 1_000;
+
 export const formDataOf = (note: Note, times: Times): FormData => ({
   type: note.type,
   level: note.level,
@@ -56,10 +64,15 @@ export const formDataOf = (note: Note, times: Times): FormData => ({
   color: note.color ?? undefined,
 });
 
+const tonightEnds = (times: Times, now: number) =>
+  now < times.at(LATE, 0, now)
+    ? times.at(EVENING, 0, now)
+    : times.at(0, 1, now) - SECOND;
+
 /** Tonight isn't a choice once it's nearly over. */
 export const untilsAt = (times: Times, now: number): Exclude<Until, "at">[] => [
   "hour",
-  ...(times.at(EVENING, 0, now) > now ? (["tonight"] as const) : []),
+  ...(now < times.at(NIGHT, 0, now) ? (["tonight"] as const) : []),
   "tomorrow",
   "none",
 ];
@@ -79,7 +92,7 @@ export const withUntil = (
     case "hour":
       return { ...data, expires: times.clock(now + HOUR) };
     case "tonight":
-      return { ...data, expires: times.clock(times.at(EVENING, 0, now)) };
+      return { ...data, expires: times.clock(tonightEnds(times, now)) };
     case "tomorrow":
       return { ...data, expires: times.clock(times.at(EVENING, 1, now)) };
     default:
