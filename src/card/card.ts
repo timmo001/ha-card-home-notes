@@ -42,6 +42,9 @@ import { Times } from "./times";
 /** Often enough for a minute that's counted down. */
 const TICK = 10_000;
 
+/** Then it's cleared, so the same words are read again the next time. */
+const ANNOUNCED = 5_000;
+
 const ADD_LINKS: Partial<Record<BoardState, { href: string; label: string }>> =
   {
     missing: {
@@ -119,6 +122,8 @@ export class HomeNotesCard extends LitElement {
   private _stopListening?: () => void;
 
   private _ticking?: ReturnType<typeof setInterval>;
+
+  private _announced?: ReturnType<typeof setTimeout>;
 
   public static getStubConfig(): Partial<HomeNotesCardConfig> {
     return {};
@@ -217,6 +222,11 @@ export class HomeNotesCard extends LitElement {
       this._announcement = fresh
         .map((note) => WORDS.announce(note.level, nameOf(note)))
         .join(". ");
+
+      clearTimeout(this._announced);
+      this._announced = setTimeout(() => {
+        this._announcement = "";
+      }, ANNOUNCED);
     }
   }
 
