@@ -166,6 +166,30 @@ const LABELS = new Map(
 /** What Home Assistant says when an action fails. */
 const FAILURE = v.object({ message: v.pipe(v.string(), v.nonEmpty()) });
 
+/** The first thing in it that's typed in or pressed, inside its own parts too. */
+const controlIn = (element: Element): HTMLElement | undefined => {
+  if (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement ||
+    element instanceof HTMLButtonElement
+  ) {
+    return element;
+  }
+
+  for (const child of [
+    ...(element.shadowRoot?.children ?? []),
+    ...element.children,
+  ]) {
+    const control = controlIn(child);
+
+    if (control) {
+      return control;
+    }
+  }
+
+  return undefined;
+};
+
 @customElement("home-notes-form")
 export class HomeNotesForm extends LitElement {
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -298,6 +322,27 @@ export class HomeNotesForm extends LitElement {
     fire(this, "dialog-closed", { dialog: this.localName });
   };
 
+  /**
+   * To the first of these fields, as Home Assistant's form can only focus the
+   * first of its own.
+   */
+  private async _focusField(names: readonly string[]) {
+    await this.updateComplete;
+
+    const form = this.renderRoot.querySelector<LitElement>("ha-form");
+    await form?.updateComplete;
+
+    const field = [
+      ...(form?.shadowRoot?.querySelectorAll<HTMLElement & { name: string }>(
+        "ha-selector"
+      ) ?? []),
+    ].find(({ name }) => names.includes(name));
+
+    // What's wrong is said above the field
+    field?.scrollIntoView({ block: "center" });
+    (field && controlIn(field))?.focus({ preventScroll: true });
+  }
+
   private _send = async () => {
     if (!this.hass || !this._params || this._sending) {
       return;
@@ -307,7 +352,13 @@ export class HomeNotesForm extends LitElement {
     const times = new Times(this.hass);
     this._tried = true;
 
-    if (Object.keys(problemsOf(this._data, times, Date.now())).length) {
+    const problems = Object.keys(problemsOf(this._data, times, Date.now()));
+
+    if (problems.length) {
+      await this._focusField(
+        problems.map((name) => (name === "base" ? "title" : name))
+      );
+
       return;
     }
 
