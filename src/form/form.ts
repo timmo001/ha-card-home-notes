@@ -214,6 +214,9 @@ export class HomeNotesForm extends LitElement {
 
   private _stopListening?: () => void;
 
+  /** It was opened, and hasn't been shown yet. */
+  private _fresh = false;
+
   private _before!: FormData;
 
   /** Called by Home Assistant, which also gives it `hass`. */
@@ -233,6 +236,7 @@ export class HomeNotesForm extends LitElement {
     this._error = undefined;
     this._gone = false;
     this._open = true;
+    this._fresh = true;
 
     const { note, board } = params;
     this._stopListening?.();
@@ -265,6 +269,7 @@ export class HomeNotesForm extends LitElement {
       .open=${this._open}
       header-title=${note ? words.edit : words.write}
       prevent-scrim-close
+      @after-show=${this._shown}
       @closed=${this._closed}
     >
       ${
@@ -365,6 +370,15 @@ export class HomeNotesForm extends LitElement {
     field?.scrollIntoView({ block: "center" });
     (field && controlIn(field))?.focus({ preventScroll: true });
   }
+
+  /** The first field is a row of buttons, which doesn't take the focus. */
+  private _shown = () => {
+    // A list that opens in the form says so too
+    if (this._fresh) {
+      this._fresh = false;
+      void this._focusField(["title"]);
+    }
+  };
 
   private _send = async () => {
     if (!this.hass || !this._params || this._sending) {
