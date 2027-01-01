@@ -110,12 +110,17 @@ export const WORDS = {
     },
     helpers: {
       category: "Dashboards can show notes of one category in their own group.",
+      becomes: (name: string) =>
+        name
+          ? `It's saved as ${name}.`
+          : "It needs a letter from a to z or a number, so the note gets no category.",
       link: "A path in Home Assistant, like /lovelace/home, or a web address.",
       progress: (done: number, max: number) => leftToRight(`${done} of ${max}`),
     },
     errors: {
       empty: "Write a title or a text.",
-      tooLong: "This is too long.",
+      tooLong: (most: number, now: number) =>
+        `Use up to ${most} characters. There are ${now} now.`,
       link: "Use a path that starts with /, or an address that starts with http:// or https://.",
       past: "Pick a time that's still to come.",
     },

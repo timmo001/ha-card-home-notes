@@ -31,7 +31,7 @@ export interface FormData {
 }
 
 /** The longest text of each field. */
-const LENGTHS = { title: 120, message: 2000, category: 32 } as const;
+export const LENGTHS = { title: 120, message: 2000, category: 32 } as const;
 
 const HOUR = 3_600_000;
 
@@ -117,6 +117,12 @@ export const categoryOf = (name: string | undefined) =>
     .replace(/[^a-z0-9_]+/g, "_")
     .replace(/^_+|_+$/g, "");
 
+/** How long a field is as it's sent. */
+export const lengthOf = (data: FormData, name: keyof typeof LENGTHS) =>
+  name === "category"
+    ? categoryOf(data.category).length
+    : (data[name]?.trim() ?? "").length;
+
 export type Problem = "empty" | "tooLong" | "link" | "past";
 
 export const problemsOf = (data: FormData, times: Times, now: number) => {
@@ -129,16 +135,10 @@ export const problemsOf = (data: FormData, times: Times, now: number) => {
     problems.base = "empty";
   }
 
-  if (title.length > LENGTHS.title) {
-    problems.title = "tooLong";
-  }
-
-  if (message.length > LENGTHS.message) {
-    problems.message = "tooLong";
-  }
-
-  if (categoryOf(data.category).length > LENGTHS.category) {
-    problems.category = "tooLong";
+  for (const name of ["title", "message", "category"] as const) {
+    if (lengthOf(data, name) > LENGTHS[name]) {
+      problems[name] = "tooLong";
+    }
   }
 
   if (link && !safeLink(link)) {

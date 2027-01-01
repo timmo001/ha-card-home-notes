@@ -12,8 +12,11 @@ import { Times } from "../card/times";
 import { fire, type HomeAssistant } from "../ha/types";
 import { WORDS } from "../words";
 import {
+  categoryOf,
   changedNoteData,
   formDataOf,
+  lengthOf,
+  LENGTHS,
   newNoteData,
   newFormData,
   problemsOf,
@@ -291,7 +294,7 @@ export class HomeNotesForm extends LitElement {
         .disabled=${this._sending}
         .computeLabel=${({ name }: { name: string }) => LABELS.get(name) ?? ""}
         .computeHelper=${this._helper}
-        .computeError=${(problem: Problem) => words.errors[problem]}
+        .computeError=${this._problem}
         @value-changed=${this._changed}
       ></ha-form>
       <ha-dialog-footer slot="footer">
@@ -314,12 +317,30 @@ export class HomeNotesForm extends LitElement {
     </ha-adaptive-dialog>`;
   }
 
+  private _problem = (problem: Problem, { name }: { name?: string }) => {
+    if (problem !== "tooLong") {
+      return words.errors[problem];
+    }
+
+    return name === "title" || name === "message" || name === "category"
+      ? words.errors.tooLong(LENGTHS[name], lengthOf(this._data, name))
+      : "";
+  };
+
   private _helper = ({ name }: { name: string }) => {
     switch (name) {
-      case "category":
-        return words.helpers.category;
+      case "category": {
+        const { category } = this._data;
+        const sent = categoryOf(category);
+
+        return category && category !== sent
+          ? words.helpers.becomes(sent)
+          : words.helpers.category;
+      }
+
       case "link":
         return words.helpers.link;
+
       case "progress":
         return this._data.progress_max
           ? words.helpers.progress(
