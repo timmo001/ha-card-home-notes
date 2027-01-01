@@ -229,7 +229,8 @@ export const cardStyle = css`
       content: "";
       position: absolute;
       inset-inline: 0;
-      top: 0;
+      /* Only over the edge of the note when the groups are closer together */
+      top: max(-2px, min(14px, var(--between-groups)) - 14px);
       bottom: calc(-1 * min(14px, var(--between-groups)));
     }
   }
