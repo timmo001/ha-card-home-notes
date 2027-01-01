@@ -220,6 +220,19 @@ export const cardStyle = css`
     font-weight: var(--ha-font-weight-medium, 500);
     line-height: 20px;
   }
+  @media (pointer: coarse) {
+    .show-others {
+      position: relative;
+      z-index: 1;
+    }
+    .show-others::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      bottom: calc(-1 * min(14px, var(--between-groups)));
+    }
+  }
   .group {
     display: flex;
     flex-direction: column;

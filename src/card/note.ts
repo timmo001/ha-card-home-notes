@@ -424,6 +424,33 @@ export class HomeNotesNote extends LitElement {
         display: inline-block;
         border-radius: 2px;
       }
+      @media (pointer: coarse) {
+        /* More to press, without moving anything or reaching out of the note */
+        .more::before,
+        .link::before {
+          content: "";
+          position: absolute;
+          inset-inline-start: 0;
+          width: max(100%, 40px);
+        }
+        .more {
+          /* Over a link that has no room beside it and is on the next line */
+          z-index: 2;
+        }
+        .more::before {
+          top: -24px;
+          bottom: 0;
+        }
+        .link::before {
+          top: -16px;
+          bottom: calc(-1 * min(8px, var(--inside-note)));
+        }
+        .more:first-child::before,
+        .link:first-child::before {
+          top: calc(-1 * min(8px, var(--inside-note)));
+          bottom: -16px;
+        }
+      }
       .progress {
         display: flex;
         align-items: center;
