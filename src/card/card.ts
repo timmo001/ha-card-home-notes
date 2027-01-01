@@ -202,6 +202,8 @@ export class HomeNotesCard extends LitElement {
   public override disconnectedCallback() {
     super.disconnectedCallback();
     clearInterval(this._ticking);
+    clearTimeout(this._announced);
+    this._announcement = "";
     this._stopListening?.();
     this._stopListening = undefined;
     this._board = undefined;
