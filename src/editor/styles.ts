@@ -115,6 +115,9 @@ export const editorStyles = css`
     flex: none;
     color: var(--secondary-text-color);
   }
+  .no-icon {
+    width: 24px;
+  }
   .names {
     min-width: 0;
     overflow-wrap: anywhere;
