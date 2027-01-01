@@ -69,6 +69,8 @@ export class HomeNotesNote extends LitElement {
 
   @query(".text") private _text?: HTMLElement;
 
+  @query("button:not(:disabled), a") private _control?: HTMLElement;
+
   private _resized = new ResizeObserver(() => this._measure());
 
   public override connectedCallback() {
@@ -79,6 +81,11 @@ export class HomeNotesNote extends LitElement {
   public override disconnectedCallback() {
     super.disconnectedCallback();
     this._resized.disconnect();
+  }
+
+  /** On the note itself, or on the first thing in it that takes the focus. */
+  public override focus(options?: FocusOptions) {
+    this._control?.focus(options);
   }
 
   protected override updated() {

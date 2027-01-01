@@ -6,7 +6,13 @@
  */
 import { mdiChevronRight, mdiPlus } from "@mdi/js";
 import { html, LitElement, nothing, type PropertyValues } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import {
+  customElement,
+  property,
+  query,
+  queryAll,
+  state,
+} from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
@@ -36,7 +42,7 @@ import {
   type SpacingConfig,
 } from "../settings/settings";
 import { WORDS } from "../words";
-import { drawIcon, type NoteEvent } from "./note";
+import { drawIcon, type HomeNotesNote, type NoteEvent } from "./note";
 import { sampleNotes } from "./samples";
 import { buttonStyle, cardStyle } from "./styles";
 import { Times } from "./times";
@@ -46,6 +52,21 @@ const TICK = 10_000;
 
 /** Then it's cleared, so the same words are read again the next time. */
 const ANNOUNCED = 5_000;
+
+/** How long the board may take to say what an action changed. */
+const ANSWERED = 2_000;
+
+/** Where the focus goes once a note has moved or gone. */
+interface Follow {
+  note: Note;
+  /** The place of its group. */
+  group: number;
+  /** The notes drawn after it. */
+  next: string[];
+  /** Only a keyboard's focus scrolls the page to where it goes. */
+  preventScroll: boolean;
+  until: number;
+}
 
 const ADD_LINKS: Partial<Record<BoardState, { href: string; label: string }>> =
   {
@@ -114,6 +135,14 @@ export class HomeNotesCard extends LitElement {
 
   /** The note that's being changed. */
   @state() private _busy?: string;
+
+  @queryAll("home-notes-note") private _notes!: NodeListOf<HomeNotesNote>;
+
+  @queryAll("[data-group]") private _toggles!: NodeListOf<HTMLElement>;
+
+  @query(".content") private _content?: HTMLElement;
+
+  private _follow?: Follow;
 
   private _sample = false;
 
@@ -205,6 +234,8 @@ export class HomeNotesCard extends LitElement {
       this.hidden = hidden;
       fire(this, "card-visibility-changed", { value: !hidden });
     }
+
+    void this._keepFocus();
   }
 
   private _listen() {
@@ -298,7 +329,7 @@ export class HomeNotesCard extends LitElement {
           ? html`<h1 class="card-header">${settings.title}</h1>`
           : nothing
       }
-      <div class="content">
+      <div class="content" tabindex="-1">
         ${
           this._state === "ready"
             ? this._renderBoard(settings, new Times(this.hass))
@@ -524,6 +555,7 @@ export class HomeNotesCard extends LitElement {
           safeColor(group.look.color ?? settings.look.color) ??
           "var(--secondary-text-color)",
       })}
+      data-group=${index}
       aria-expanded=${!closed}
       @click=${toggle}
     >
@@ -615,7 +647,13 @@ export class HomeNotesCard extends LitElement {
       return;
     }
 
+    const follow = this._followOf(note);
     const helpers = await window.loadCardHelpers?.();
+
+    // Until it has closed, nothing behind the question takes the focus
+    const closed = new Promise((resolve) => {
+      window.addEventListener("dialog-closed", resolve, { once: true });
+    });
 
     const sure = await helpers?.showConfirmationDialog(this, {
       title: WORDS.remove.title,
@@ -626,7 +664,7 @@ export class HomeNotesCard extends LitElement {
     });
 
     if (sure) {
-      await this._change(note, "remove_note", {});
+      await this._change(note, "remove_note", {}, follow, closed);
     }
   }
 
@@ -634,7 +672,84 @@ export class HomeNotesCard extends LitElement {
     return this.preview || this._sample;
   }
 
-  private async _change(note: Note, action: string, data: ServiceData) {
+  private _followOf(note: Note): Follow {
+    const drawn = [...this._notes];
+    const place = drawn.findIndex((one) => one.note.note_id === note.note_id);
+
+    return {
+      note,
+      group: this._groupOf(note.note_id),
+      next: drawn.slice(place + 1).map((one) => one.note.note_id),
+      preventScroll: !drawn[place]?.renderRoot.querySelector(":focus-visible"),
+      until: 0,
+    };
+  }
+
+  private _groupOf(id: string) {
+    return this._placed().findIndex((notes) =>
+      notes.some(({ note_id }) => note_id === id)
+    );
+  }
+
+  /**
+   * To the same note where it is now, or to the next note, the button of its
+   * group, and the card. Never away from where the person went meanwhile.
+   */
+  private async _keepFocus() {
+    const follow = this._follow;
+
+    if (!follow) {
+      return;
+    }
+
+    const { note, group, next, preventScroll, until } = follow;
+
+    const now = this._board?.notes.find(
+      ({ note_id }) => note_id === note.note_id
+    );
+
+    if (now?.status === note.status && Date.now() < until) {
+      return;
+    }
+
+    this._follow = undefined;
+
+    const focused = this.shadowRoot?.activeElement;
+    const drawn = [...this._notes];
+    const itself = drawn.find((one) => one.note.note_id === note.note_id);
+
+    if (
+      focused ? focused !== itself : document.activeElement !== document.body
+    ) {
+      return;
+    }
+
+    for (const id of [note.note_id, ...next]) {
+      const one = drawn.find((other) => other.note.note_id === id);
+      await one?.updateComplete;
+      one?.focus({ preventScroll });
+
+      if (one && this.shadowRoot?.activeElement === one) {
+        return;
+      }
+    }
+
+    const button = [this._groupOf(note.note_id), group]
+      .map((place) =>
+        [...this._toggles].find((one) => one.dataset.group === String(place))
+      )
+      .find((one) => one !== undefined);
+
+    (button ?? this._content)?.focus({ preventScroll });
+  }
+
+  private async _change(
+    note: Note,
+    action: string,
+    data: ServiceData,
+    follow = this._followOf(note),
+    closed?: Promise<unknown>
+  ) {
     if (this._sendsNothing || !this.hass || this._busy) {
       return;
     }
@@ -649,9 +764,14 @@ export class HomeNotesCard extends LitElement {
       this._pressed = undefined;
     } catch {
       // Home Assistant shows the error itself
+      return;
     } finally {
       this._busy = undefined;
     }
+
+    await closed;
+    this._follow = { ...follow, until: Date.now() + ANSWERED };
+    this.requestUpdate();
   }
 
   private _write(note?: Note) {

@@ -105,6 +105,11 @@ export const cardStyle = css`
     padding: var(--inside-card);
     overflow-y: auto;
   }
+  .content:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+    border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
+  }
   .hide-background .card-header {
     padding: 0 0 var(--ha-space-1, 4px);
     line-height: var(--ha-line-height-normal);
