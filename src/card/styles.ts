@@ -248,13 +248,8 @@ export const cardStyle = css`
     line-height: 20px;
     --mdc-icon-size: 20px;
   }
-  .state {
-    flex-wrap: wrap;
-  }
-  .state span {
-    flex: 1 1 200px;
-  }
-  .state a {
+  ha-alert a {
+    white-space: nowrap;
     color: var(--primary-color);
     font-weight: var(--ha-font-weight-medium, 500);
   }
@@ -269,9 +264,6 @@ export const cardStyle = css`
   }
   .lost {
     padding-bottom: var(--ha-space-2, 8px);
-  }
-  .old {
-    opacity: 0.6;
   }
 
   .write {

@@ -349,17 +349,18 @@ export class HomeNotesCard extends LitElement {
       </div>`;
     }
 
-    return html`<div class="state" role="status">
-      <span>
-        ${WORDS.states[boardState]}
-        ${this.hass?.user?.is_admin ? nothing : WORDS.states.askAdmin}
-      </span>
+    const admin = this.hass?.user?.is_admin === true;
+
+    return html`<ha-alert
+      alert-type=${boardState === "stopped" ? "warning" : "info"}
+    >
+      ${WORDS.states[boardState]} ${admin ? nothing : WORDS.states.askAdmin}
       ${
-        this.hass?.user?.is_admin
-          ? html`<a href=${link.href}>${link.label}</a>`
+        admin
+          ? html`<a slot="action" href=${link.href}>${link.label}</a>`
           : nothing
       }
-    </div>`;
+    </ha-alert>`;
   }
 
   private _renderBoard(settings: Settings, times: Times) {
@@ -391,7 +392,7 @@ export class HomeNotesCard extends LitElement {
               ></ha-icon>
               ${settings.empty_text}
             </div>`
-          : html`<div class=${lost ? "old" : nothing}>
+          : html`<div>
               ${repeat(
                 shown,
                 ({ index }) => index,
