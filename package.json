@@ -1,6 +1,6 @@
 {
   "name": "ha-card-home-notes",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "A Home Assistant card that shows the notes of the Home notes integration, in groups",
