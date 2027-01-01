@@ -11,4 +11,6 @@ on:
 
 jobs:
   validate:
+    # The Marketplace refuses a private repository
+    if: ${{ !github.event.repository.private }}
     uses: timmo001/workflows/.github/workflows/ha-card-validate.yml@f6523bc2bea9b07400ddc83cf7dbfc278f054c36 # 20261229.0
