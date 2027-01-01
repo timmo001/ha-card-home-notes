@@ -5,7 +5,7 @@ A Home Assistant dashboard card, `custom:home-notes-card`, in Lit and TypeScript
 ## Layout
 
 - `src/home-notes-card.ts`: the entry point
-- `src/settings/settings.ts`: every setting with its choices, limits, default and presets, and how a config is checked. The card reads them only here, and so should an editor
+- `src/settings/settings.ts`: every setting with its choices, limits, default and presets, and how a config is checked. The card and its editor read them only here
 - `src/settings/groups.ts`: which group a note goes in, and where in it
 - `src/settings/look.ts`: which setting wins for a note, and what `auto` comes to
 - `src/settings/safe.ts`: checks links, colors and icons. Nothing of a note gets into a style, a link or an icon without it
@@ -17,6 +17,9 @@ A Home Assistant dashboard card, `custom:home-notes-card`, in Lit and TypeScript
 - `src/card/times.ts`: times in the person's language, clock and time zone
 - `src/card/samples.ts`: the made-up notes of the card picker and the card editor
 - `src/form/`: the form to write or edit a note. `fields.ts` decides what's sent
+- `src/editor/editor.ts`: the card's editor, with the list of groups. `group.ts` is the page of one group, `sections.ts` the two folded sections a card and a group both have, and `setting.ts` one setting in Home Assistant's own form
+- `src/editor/config.ts`: what an edit does to a config
+- `src/ha/load.ts`: loads Home Assistant's form parts
 - `src/ha/types.ts`: the parts of the frontend's `hass` the card uses
 - `src/ha/person.ts`: a person's picture. The only file that uses `@home-assistant/frontend-sdk`
 - `src/words.ts`: every word the card shows
@@ -30,8 +33,9 @@ A Home Assistant dashboard card, `custom:home-notes-card`, in Lit and TypeScript
 - Nothing moves while someone reads it: progress and alerts are placed by when they came, not by when they changed.
 - Only new errors and warnings are announced, and only once.
 - The card picker and the card editor show made-up notes, and never send anything.
+- The editor sends nothing until a person changes something. It saves only what differs from the defaults, or from a group's preset, and keeps what it doesn't know.
 - Never try a change on a real home: use a throwaway Home Assistant.
-- Tests cover what could break unnoticed: which group a note goes in, which setting wins, what has to be refused, the subscription, and what the form sends.
+- Tests cover what could break unnoticed: which group a note goes in, which setting wins, what has to be refused, the subscription, what the form sends, and what the editor saves.
 
 ## Checks
 
