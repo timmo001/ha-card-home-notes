@@ -42,6 +42,8 @@ export const WORDS = {
   showLess: "Show less",
   showOthers: (count: number) => `Show ${count} more`,
   openLink: "Open",
+  /** Starts as what's seen, for who says it to press it. */
+  openNamed: (name: string) => `Open: ${name}`,
   from: (source: string) => `From ${source}`,
   progress: "Progress",
   finishes: (when: string, today: boolean, left?: Span) =>

@@ -343,6 +343,7 @@ export class HomeNotesNote extends LitElement {
       href=${link.href}
       target=${link.away ? "_blank" : nothing}
       rel=${link.away ? "noopener noreferrer" : nothing}
+      aria-label=${this.note.link_label ? nothing : WORDS.openNamed(nameOf(this.note))}
       >${this.note.link_label || WORDS.openLink}</a
     >`;
   }
