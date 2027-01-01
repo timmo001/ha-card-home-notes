@@ -61,9 +61,25 @@ export const known = (note: Note): Note => ({
   status: STATUSES.includes(note.status) ? note.status : "open",
 });
 
+/** As much of a text as does for a name. */
+const NAME_LENGTH = 60;
+
+const firstWords = (text: string) => {
+  const letters = Array.from(text);
+
+  if (letters.length <= NAME_LENGTH) {
+    return text;
+  }
+
+  const cut = letters.slice(0, NAME_LENGTH).join("");
+
+  // Not every language has spaces between its words
+  return `${cut.replace(/\s+\S*$/, "") || cut}…`;
+};
+
 /** What a note is called where only its name fits. */
 export const nameOf = ({ title, message }: Note) =>
-  title || message?.split("\n", 1)[0] || "";
+  title || firstWords(message?.trim().split("\n", 1)[0] ?? "");
 
 /**
  * When a note is from. Progress and alerts can change every minute, so they're
