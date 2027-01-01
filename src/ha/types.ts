@@ -77,10 +77,17 @@ declare global {
   }
 }
 
+export interface SkeletonLoading {
+  loading: boolean;
+  release?: () => void;
+}
+
 interface FrontendEvents {
   "card-visibility-changed": { value: boolean };
   "config-changed": { config: LovelaceCardConfig };
   "dialog-closed": { dialog: string };
+  /** Home Assistant's skeleton around the card adds `release`, to let it go. */
+  "skeleton-loading": SkeletonLoading;
   "show-dialog": {
     dialogTag: string;
     dialogImport: () => Promise<void>;

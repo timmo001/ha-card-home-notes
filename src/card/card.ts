@@ -28,6 +28,7 @@ import {
   type HomeAssistant,
   type LovelaceGridOptions,
   type ServiceData,
+  type SkeletonLoading,
 } from "../ha/types";
 import { placeNotes } from "../settings/groups";
 import { autoIcon, drawingOf } from "../settings/look";
@@ -68,21 +69,27 @@ interface Follow {
   until: number;
 }
 
-const ADD_LINKS: Partial<Record<BoardState, { href: string; label: string }>> =
-  {
-    missing: {
-      href: "/_my_redirect/marketplace_repository?owner=timmo001&repository=ha-integration-home-notes&category=integration",
-      label: WORDS.states.missingLink,
-    },
-    not_set_up: {
-      href: "/_my_redirect/config_flow_start?domain=home_notes",
-      label: WORDS.states.notSetUpLink,
-    },
-    stopped: {
-      href: "/config/integrations/integration/home_notes",
-      label: WORDS.states.stoppedLink,
-    },
-  };
+const ADD_LINKS: Record<
+  Exclude<BoardState, "loading" | "ready">,
+  { href: string; label: string }
+> = {
+  missing: {
+    href: "/_my_redirect/marketplace_repository?owner=timmo001&repository=ha-integration-home-notes&category=integration",
+    label: WORDS.states.missingLink,
+  },
+  not_set_up: {
+    href: "/_my_redirect/config_flow_start?domain=home_notes",
+    label: WORDS.states.notSetUpLink,
+  },
+  stopped: {
+    href: "/config/integrations/integration/home_notes",
+    label: WORDS.states.stoppedLink,
+  },
+};
+
+const [PLACEHOLDER] = sampleNotes(0);
+
+const [PLAIN_GROUP] = readSettings({ type: "" }).groups;
 
 const spacingStyle = (spacing: SpacingConfig) =>
   Object.fromEntries(
@@ -152,6 +159,11 @@ export class HomeNotesCard extends LitElement {
 
   private _stopListening?: () => void;
 
+  private _loading = false;
+
+  /** Lets go of the skeleton, once the card has no way to tell it. */
+  private _release?: () => void;
+
   private _ticking?: ReturnType<typeof setInterval>;
 
   private _announced?: ReturnType<typeof setTimeout>;
@@ -207,6 +219,9 @@ export class HomeNotesCard extends LitElement {
     this._stopListening?.();
     this._stopListening = undefined;
     this._board = undefined;
+    this._release?.();
+    this._release = undefined;
+    this._loading = false;
   }
 
   protected override willUpdate(changed: PropertyValues<this>) {
@@ -237,6 +252,11 @@ export class HomeNotesCard extends LitElement {
       fire(this, "card-visibility-changed", { value: !hidden });
     }
 
+    this._tellLoading(
+      this._settings !== undefined &&
+        this.hass !== undefined &&
+        this._state === "loading"
+    );
     void this._keepFocus();
   }
 
@@ -335,21 +355,22 @@ export class HomeNotesCard extends LitElement {
         ${
           this._state === "ready"
             ? this._renderBoard(settings, new Times(this.hass))
-            : this._renderState(this._state)
+            : this._renderState(settings, this._state)
         }
       </div>
       <div class="announce" role="alert">${this._announcement}</div>
     </ha-card>`;
   }
 
-  private _renderState(boardState: Exclude<BoardState, "ready">) {
-    const link = ADD_LINKS[boardState];
-
-    if (!link) {
-      return html`<div class="state loading" role="status">
-        ${WORDS.states.loading}
-      </div>`;
+  private _renderState(
+    settings: Settings,
+    boardState: Exclude<BoardState, "ready">
+  ) {
+    if (boardState === "loading") {
+      return this._renderPlaceholder(settings);
     }
+
+    const link = ADD_LINKS[boardState];
 
     const admin = this.hass?.user?.is_admin === true;
 
@@ -363,6 +384,28 @@ export class HomeNotesCard extends LitElement {
           : nothing
       }
     </ha-alert>`;
+  }
+
+  /** A note to draw the skeleton from. It's never seen or read itself. */
+  private _renderPlaceholder(settings: Settings) {
+    return html`<div class="placeholder" aria-hidden="true">
+      <home-notes-note
+        .note=${PLACEHOLDER}
+        .drawing=${drawingOf(PLACEHOLDER, PLAIN_GROUP, settings)}
+      ></home-notes-note>
+    </div>`;
+  }
+
+  /** Home Assistant draws its own skeleton over the card while it loads. */
+  private _tellLoading(loading: boolean) {
+    if (loading === this._loading) {
+      return;
+    }
+
+    this._loading = loading;
+    const detail: SkeletonLoading = { loading };
+    fire(this, "skeleton-loading", detail);
+    this._release = loading ? detail.release : undefined;
   }
 
   private _renderBoard(settings: Settings, times: Times) {

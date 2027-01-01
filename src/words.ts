@@ -64,7 +64,6 @@ export const WORDS = {
     cancel: "Cancel",
   },
   states: {
-    loading: "Loading notes…",
     missing:
       "This card shows the notes of the Home notes integration, and that isn't installed yet.",
     missingLink: "Open in Marketplace",

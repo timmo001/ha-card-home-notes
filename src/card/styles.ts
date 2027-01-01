@@ -253,14 +253,8 @@ export const cardStyle = css`
     color: var(--primary-color);
     font-weight: var(--ha-font-weight-medium, 500);
   }
-  .loading {
-    /* Most boards answer at once: then there's nothing to see */
-    animation: appear 0s 500ms both;
-  }
-  @keyframes appear {
-    from {
-      visibility: hidden;
-    }
+  .placeholder {
+    opacity: 0;
   }
   .lost {
     padding-bottom: var(--ha-space-2, 8px);
