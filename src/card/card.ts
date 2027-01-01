@@ -13,7 +13,9 @@ import { styleMap } from "lit/directives/style-map.js";
 import { boardOf, type Board, type BoardState } from "../board/board";
 import { nameOf, type Note } from "../board/note";
 import { actionsFor, mayChange } from "../board/rights";
+import "../editor/editor";
 import { openForm } from "../form/open";
+import { loadParts } from "../ha/load";
 import {
   fire,
   isSample,
@@ -124,6 +126,12 @@ export class HomeNotesCard extends LitElement {
   private _ticking?: ReturnType<typeof setInterval>;
 
   private _announced?: ReturnType<typeof setTimeout>;
+
+  public static async getConfigElement() {
+    await loadParts();
+
+    return document.createElement("home-notes-card-editor");
+  }
 
   public static getStubConfig(): Partial<HomeNotesCardConfig> {
     return {};

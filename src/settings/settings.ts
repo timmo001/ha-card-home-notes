@@ -196,9 +196,19 @@ const CARD = v.object({
   empty_text: TEXT,
   empty_icon: iconOr(),
   card_opacity: range("card_opacity"),
-  groups: v.nullish(v.array(GROUP, "must be a list of groups")),
   ...PARTS,
+  groups: v.nullish(v.array(GROUP, "must be a list of groups")),
 });
+
+/** The names of the settings, in the order an editor writes them. */
+export const KEYS = {
+  card: Object.keys(CARD.entries),
+  group: Object.keys(GROUP.entries),
+  look: Object.keys(LOOK.entries),
+  spacing: Object.keys(SPACING.entries),
+  separators: Object.keys(SEPARATORS.entries),
+  filter: Object.keys(FILTER.entries),
+};
 
 export type NoteLook = v.InferOutput<typeof NOTE_LOOK>;
 

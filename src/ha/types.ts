@@ -79,6 +79,7 @@ declare global {
 
 interface FrontendEvents {
   "card-visibility-changed": { value: boolean };
+  "config-changed": { config: LovelaceCardConfig };
   "dialog-closed": { dialog: string };
   "show-dialog": {
     dialogTag: string;
