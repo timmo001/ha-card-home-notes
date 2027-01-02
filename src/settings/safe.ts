@@ -59,6 +59,15 @@ export interface SafeLink {
   away: boolean;
 }
 
+/** `URL.canParse` is missing on old tablets Home Assistant still runs on. */
+const isAddress = (link: string) => {
+  try {
+    return Boolean(new URL(link));
+  } catch {
+    return false;
+  }
+};
+
 /**
  * A path in Home Assistant or a web address. A browser drops tabs and line
  * breaks and reads `\` as `/`, so either could turn a path into an address.
@@ -75,7 +84,7 @@ export const safeLink = (
     return { href: link, away: false };
   }
 
-  return /^https?:\/\/[^/\\]/i.test(link) && URL.canParse(link)
+  return /^https?:\/\/[^/\\]/i.test(link) && isAddress(link)
     ? { href: link, away: true }
     : undefined;
 };
